@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seu Carrinho - {{ nome_loja }}</title>
+    <style>
+        :root {
+            --roxo: #4a148c;
+            --roxo-escuro: #310b61;
+            --roxo-claro: #ede7f6;
+            --azul: #0277bd;
+            --verde: #25d366;
+            --fundo: #f4f1f8;
+            --vermelho: #d32f2f;
+        }
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background-color: var(--fundo);
+            margin: 0;
+            padding-bottom: 100px;
+            color: #222;
+        }
+        header {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            color: white;
+            text-align: center;
+            padding: 22px 15px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+        header h1 { margin: 0 0 5px; font-size: 1.5rem; }
+        header p { margin: 0 0 12px; font-size: 0.9rem; opacity: 0.9; }
+        .nav-tabs {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.18);
+            padding: 4px;
+            border-radius: 20px;
+            gap: 6px;
+        }
+        .nav-tabs a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 6px 14px;
+            border-radius: 16px;
+        }
+        .nav-tabs a.ativo {
+            background: white;
+            color: var(--roxo-escuro);
+        }
+        .container {
+            max-width: 500px;
+            margin: 15px auto;
+            padding: 0 15px;
+        }
+        .card {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: var(--roxo);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+        .badge {
+            background: var(--roxo-claro);
+            color: var(--roxo);
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        .carrinho-vazio {
+            text-align: center;
+            color: #666;
+            padding: 20px 10px;
+        }
+        .acoes-vazio {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 14px;
+        }
+        .btn-atalho {
+            text-decoration: none;
+            background: var(--roxo);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .btn-atalho.azul {
+            background: var(--azul);
+        }
+        .carrinho-item {
+            border: 1px solid #e0d7ec;
+            background: #faf8fc;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .carrinho-item.geladinho {
+            border-color: #b3e5fc;
+            background: #f4fafe;
+        }
+        .carrinho-item-topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: var(--roxo);
+            margin-bottom: 5px;
+        }
+        .carrinho-item.geladinho .carrinho-item-topo {
+            color: var(--azul);
+        }
+        .carrinho-item-comp {
+            font-size: 0.85rem;
+            color: #444;
+            line-height: 1.4;
+        }
+        .btn-remover {
+            background: none;
+            border: none;
+            color: var(--vermelho);
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 6px 0 0;
+        }
+        .continuar-comprando {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed #ddd;
+        }
+        .continuar-comprando a {
+            flex: 1;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 9px;
+            border-radius: 8px;
+            background: var(--roxo-claro);
+            color: var(--roxo);
+        }
+        .continuar-comprando a.link-geladinho {
+            background: #e1f5fe;
+            color: var(--azul);
+        }
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            resize: vertical;
+        }
+        .caixa-endereco-loja {
+            background: #f3e5f5;
+            border: 1px dashed var(--roxo);
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 0.88rem;
+            color: #222;
+            line-height: 1.45;
+        }
+        .btn-copiar-end {
+            margin-top: 8px;
+            background: var(--roxo);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+        .aviso-uber {
+            margin-top: 8px;
+            font-size: 0.82rem;
+            color: #4a148c;
+            background: white;
+            padding: 8px;
+            border-radius: 6px;
+        }
+        .barra-inferior {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 12px 15px;
+            box-shadow: 0 -3px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            z-index: 100;
+        }
+        .btn-enviar {
+            width: 100%;
+            max-width: 500px;
+            background: var(--verde);
+            color: white;
+            border: none;
+            padding: 14px 18px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-enviar:disabled {
+            background: #b0bec5;
+            cursor: not-allowed;
+        }
+
+        /* MODAIS DE PAGAMENTO */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.65);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .modal-overlay.aberto {
+            display: flex;
+        }
+        .modal-box {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 16px;
+            padding: 22px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+        .modal-box h3 {
+            color: var(--roxo);
+            margin: 0 0 8px;
+            font-size: 1.3rem;
+        }
+        .modal-valor {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #222;
+            margin: 10px 0;
+        }
+        .pix-codigo-box {
+            background: #f4f1f8;
+            border: 1px dashed var(--roxo);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            word-break: break-all;
+            color: #333;
+            max-height: 85px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .btn-acao-modal {
+            display: block;
+            width: 100%;
+            background: var(--roxo);
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .btn-ir-whatsapp {
+            display: block;
+            width: 100%;
+            background: var(--verde);
+            color: white;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body data-endereco-loja="{{ endereco_loja }}">
+
+<header>
+    <h1>🛒 Seu Carrinho</h1>
+    <p>Revise seu pedido de Açaí e Geladinhos</p>
+    <div class="nav-tabs">
+        <a href="/">🍨 Açaí</a>
+        <a href="/geladinhos">🧊 Geladinhos</a>
+        <a href="/carrinho" class="ativo" id="nav-carrinho-link">🛒 Carrinho</a>
+    </div>
+</header>
+
+<div class="container">
+    <!-- RESUMO DOS ITENS -->
+    <div class="card">
+        <div class="card-header">
+            <h2>1. Itens Selecionados</h2>
+            <span id="qtd-itens-badge" class="badge">0 itens</span>
+        </div>
+        <div id="lista-carrinho"></div>
+
+        <div class="continuar-comprando" id="barra-continuar" style="display: none;">
+            <a href="/">+ Mais Açaí</a>
+            <a href="/geladinhos" class="link-geladinho">+ Mais Geladinhos</a>
+        </div>
+    </div>
+
+    <!-- ENTREGA E PAGAMENTO -->
+    <div class="card" id="card-entrega">
+        <div class="card-header">
+            <h2>2. Entrega e Pagamento</h2>
+        </div>
+        <input type="text" id="nome-cliente" placeholder="Seu nome" required>
+
+        <select id="modalidade-entrega" onchange="atualizarModalidadeEntrega()">
+            <option value="Uber Flash">🛵 Entrega via Uber Flash Moto (Você pede no app)</option>
+            <option value="Retirada">🏪 Retirada no Local</option>
+        </select>
+
+        <div class="caixa-endereco-loja">
+            <strong>Ponto de Coleta / Retirada:</strong><br>
+            <span>{{ endereco_loja }}</span>
+            <button type="button" class="btn-copiar-end" id="btn-copiar-end" onclick="copiarEnderecoLoja()">
+                📋 Copiar Endereço da Loja
+            </button>
+            <div class="aviso-uber" id="aviso-uber-texto">
+                💡 <strong>Como funciona:</strong> Pague os produtos agora (Pix ou Cartão Online). Assim que avisarmos no WhatsApp que está pronto, você solicita o <strong>Uber Flash Moto</strong> colocando nosso endereço como partida e nos envia o link da corrida.
+            </div>
+        </div>
+
+        <select id="pagamento-cliente">
+            <option value="Pix">Pix Copia e Cola (PagBank)</option>
+            <option value="Cartão Online">💳 Cartão de Crédito/Débito Online (PagBank)</option>
+            <option value="Cartão na Retirada" id="opt-cartao-retirada" disabled>Maquininha na Retirada (Crédito/Débito)</option>
+            <option value="Dinheiro" id="opt-dinheiro" disabled>Dinheiro na Retirada</option>
+        </select>
+
+        <textarea id="observacao-cliente" rows="2" placeholder="Observações (opcional): ex. mandar colher, troco para R$ 50..."></textarea>
+    </div>
+</div>
+
+<div class="barra-inferior">
+    <button type="button" id="btn-finalizar" class="btn-enviar" onclick="finalizarPedido()" disabled>
+        <span>Finalizar Pedido</span>
+        <span id="total-geral">R$ 0,00</span>
+    </button>
+</div>
+
+<!-- MODAL DE PAGAMENTO PIX -->
+<div class="modal-overlay" id="modal-pix">
+    <div class="modal-box">
+        <h3>Pagamento via Pix</h3>
+        <p style="font-size: 0.9rem; color: #555; margin: 0;">Copie o código abaixo e pague no app do seu banco:</p>
+        <div class="modal-valor" id="modal-pix-valor">R$ 0,00</div>
+        <div class="pix-codigo-box" id="modal-pix-codigo"></div>
+        <button type="button" class="btn-acao-modal" id="btn-copiar-pix" onclick="copiarCodigoPix()">
+            📋 Copiar Código Pix
+        </button>
+        <a href="#" id="link-whats-pos-pix" class="btn-ir-whatsapp" onclick="limparCarrinhoAposEnvio()">
+            Enviar Pedido e Comprovante no WhatsApp
+        </a>
+    </div>
+</div>
+
+<!-- MODAL DE PAGAMENTO CARTÃO ONLINE -->
+<div class="modal-overlay" id="modal-cartao">
+    <div class="modal-box">
+        <h3>Cartão de Crédito / Débito</h3>
+        <p style="font-size: 0.9rem; color: #555; margin: 0;">Envie seu pedido abaixo pelo WhatsApp. Vamos gerar e enviar o seu <strong>Link de Pagamento PagBank</strong> no valor exato na conversa:</p>
+        <div class="modal-valor" id="modal-cartao-valor">R$ 0,00</div>
+        <a href="#" id="link-whats-pos-cartao" class="btn-ir-whatsapp" onclick="limparCarrinhoAposEnvio()">
+            📲 Enviar Pedido e Solicitar Link no WhatsApp
+        </a>
+    </div>
+</div>
+
+<script>
+    const ENDERECO_LOJA = document.body.getAttribute('data-endereco-loja') || "";
+    const STORAGE_KEY = "blaster_carrinho_v1";
+
+    function obterCarrinho() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function salvarCarrinho(lista) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+        renderizarCarrinho();
+    }
+
+    function limparCarrinhoAposEnvio() {
+        localStorage.removeItem(STORAGE_KEY);
+    }
+
+    function removerDoCarrinho(index) {
+        const carrinho = obterCarrinho();
+        carrinho.splice(index, 1);
+        salvarCarrinho(carrinho);
+    }
+
+    function renderizarCarrinho() {
+        const carrinho = obterCarrinho();
+        const listaEl = document.getElementById('lista-carrinho');
+        const badgeQtd = document.getElementById('qtd-itens-badge');
+        const btnFinalizar = document.getElementById('btn-finalizar');
+        const totalGeralEl = document.getElementById('total-geral');
+        const barraContinuar = document.getElementById('barra-continuar');
+
+        if (carrinho.length === 0) {
+            badgeQtd.innerText = "0 itens";
+            barraContinuar.style.display = "none";
+            btnFinalizar.disabled = true;
+            totalGeralEl.innerText = "R$ 0,00";
+            listaEl.innerHTML = `
+                <div class="carrinho-vazio">
+                    Seu carrinho está vazio no momento.
+                    <div class="acoes-vazio">
+                        <a href="/" class="btn-atalho">🍨 Escolher Açaí</a>
+                        <a href="/geladinhos" class="btn-atalho azul">🧊 Escolher Geladinhos</a>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        barraContinuar.style.display = "flex";
+        btnFinalizar.disabled = false;
+        let totalGeral = 0;
+        let totalUnidades = 0;
+        let numCopo = 0;
+        listaEl.innerHTML = "";
+
+        carrinho.forEach((item, index) => {
+            if (item.tipo === "geladinho") {
+                const subtotal = item.preco * item.quantidade;
+                totalGeral += subtotal;
+                totalUnidades += item.quantidade;
+                const subtotalFmt = subtotal.toFixed(2).replace('.', ',');
+
+                listaEl.innerHTML += `
+                    <div class="carrinho-item geladinho">
+                        <div class="carrinho-item-topo">
+                            <span>🧊 ${item.quantidade}x Geladinho ${item.nome} (${item.categoria})</span>
+                            <span>R$ ${subtotalFmt}</span>
+                        </div>
+                        <button type="button" class="btn-remover" onclick="removerDoCarrinho(${index})">Remover item</button>
+                    </div>
+                `;
+            } else {
+                numCopo += 1;
+                totalGeral += item.subtotal;
+                totalUnidades += 1;
+                const subtotalFmt = item.subtotal.toFixed(2).replace('.', ',');
+                const listaExibir = item.todos_nomes_exibicao || item.complementos || [];
+                const textoComp = listaExibir.length > 0
+                    ? listaExibir.join(', ')
+                    : 'Sem complementos';
+                const tagExtra = item.qtd_extras > 0 ? ` (+${item.qtd_extras} extra)` : '';
+
+                listaEl.innerHTML += `
+                    <div class="carrinho-item">
+                        <div class="carrinho-item-topo">
+                            <span>🍨 Copo #${numCopo}: ${item.tamanho_nome}${tagExtra}</span>
+                            <span>R$ ${subtotalFmt}</span>
+                        </div>
+                        <div class="carrinho-item-comp">${textoComp}</div>
+                        <button type="button" class="btn-remover" onclick="removerDoCarrinho(${index})">Remover copo</button>
+                    </div>
+                `;
+            }
+        });
+
+        badgeQtd.innerText = `${totalUnidades} ${totalUnidades === 1 ? 'item' : 'itens'}`;
+        totalGeralEl.innerText = `R$ ${totalGeral.toFixed(2).replace('.', ',')}`;
+    }
+
+    function atualizarModalidadeEntrega() {
+        const modalidade = document.getElementById('modalidade-entrega').value;
+        const selectPgto = document.getElementById('pagamento-cliente');
+        const optCartaoRetirada = document.getElementById('opt-cartao-retirada');
+        const optDinheiro = document.getElementById('opt-dinheiro');
+        const avisoUber = document.getElementById('aviso-uber-texto');
+
+        if (modalidade === "Uber Flash") {
+            if (selectPgto.value === "Cartão na Retirada" || selectPgto.value === "Dinheiro") {
+                selectPgto.value = "Pix";
+            }
+            optCartaoRetirada.disabled = true;
+            optDinheiro.disabled = true;
+            avisoUber.style.display = "block";
+        } else {
+            optCartaoRetirada.disabled = false;
+            optDinheiro.disabled = false;
+            avisoUber.style.display = "none";
+        }
+    }
+
+    function copiarEnderecoLoja() {
+        navigator.clipboard.writeText(ENDERECO_LOJA).then(() => {
+            const btn = document.getElementById('btn-copiar-end');
+            btn.innerText = "✅ Endereço Copiado!";
+            setTimeout(() => {
+                btn.innerText = "📋 Copiar Endereço da Loja";
+            }, 3000);
+        });
+    }
+
+    async function finalizarPedido() {
+        const carrinho = obterCarrinho();
+        const nome = document.getElementById('nome-cliente').value.trim();
+        const modalidade = document.getElementById('modalidade-entrega').value;
+        const pagamento = document.getElementById('pagamento-cliente').value;
+        const observacao = document.getElementById('observacao-cliente').value.trim();
+
+        if (!nome) {
+            alert("Por favor, preencha seu nome.");
+            return;
+        }
+
+        if (carrinho.length === 0) {
+            alert("Seu carrinho está vazio.");
+            return;
+        }
+
+        const btn = document.getElementById('btn-finalizar');
+        btn.disabled = true;
+
+        const resposta = await fetch('/finalizar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                nome: nome,
+                modalidade_entrega: modalidade,
+                pagamento: pagamento,
+                observacao: observacao,
+                carrinho: carrinho
+            })
+        });
+
+        const dados = await resposta.json();
+        btn.disabled = false;
+
+        if (dados.pagamento === "Pix" && dados.codigo_pix) {
+            document.getElementById('modal-pix-valor').innerText = dados.total_formatado;
+            document.getElementById('modal-pix-codigo').innerText = dados.codigo_pix;
+            document.getElementById('link-whats-pos-pix').href = dados.url_whatsapp;
+            document.getElementById('modal-pix').classList.add('aberto');
+        } else if (dados.pagamento === "Cartão Online") {
+            document.getElementById('modal-cartao-valor').innerText = dados.total_formatado;
+            document.getElementById('link-whats-pos-cartao').href = dados.url_whatsapp;
+            document.getElementById('modal-cartao').classList.add('aberto');
+        } else if (dados.url_whatsapp) {
+            limparCarrinhoAposEnvio();
+            window.location.href = dados.url_whatsapp;
+        } else {
+            alert(dados.erro || "Erro ao processar pedido.");
+        }
+    }
+
+    function copiarCodigoPix() {
+        const codigo = document.getElementById('modal-pix-codigo').innerText;
+        navigator.clipboard.writeText(codigo).then(() => {
+            const btn = document.getElementById('btn-copiar-pix');
+            btn.innerText = "✅ Código Pix Copiado!";
+            btn.style.background = "#2e7d32";
+        });
+    }
+
+    atualizarModalidadeEntrega();
+    renderizarCarrinho();
+</script>
+
+</body>
+</html>

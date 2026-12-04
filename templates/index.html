@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Digital - Açaí</title>
+    <style>
+        :root {
+            --roxo: #4a148c;
+            --roxo-escuro: #310b61;
+            --roxo-claro: #ede7f6;
+            --verde: #25d366;
+            --fundo: #f4f1f8;
+        }
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background-color: var(--fundo);
+            margin: 0;
+            padding-bottom: 100px;
+            color: #222;
+        }
+        header {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            color: white;
+            text-align: center;
+            padding: 22px 15px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+        header h1 { margin: 0 0 5px; font-size: 1.5rem; }
+        header p { margin: 0 0 12px; font-size: 0.9rem; opacity: 0.9; }
+        .nav-tabs {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.18);
+            padding: 4px;
+            border-radius: 20px;
+            gap: 6px;
+        }
+        .nav-tabs a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 6px 14px;
+            border-radius: 16px;
+        }
+        .nav-tabs a.ativo {
+            background: white;
+            color: var(--roxo-escuro);
+        }
+        .container {
+            max-width: 500px;
+            margin: 15px auto;
+            padding: 0 15px;
+        }
+        .card {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: var(--roxo);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+        .badge {
+            background: var(--roxo-claro);
+            color: var(--roxo);
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        .badge.extra {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .regra-info {
+            font-size: 0.85rem;
+            color: #555;
+            margin: 0 0 12px;
+            background: #fafafa;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border-left: 3px solid var(--roxo);
+        }
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        .item:last-child { border-bottom: none; }
+        .item input {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--roxo);
+            cursor: pointer;
+        }
+        .btn-add-copo {
+            width: 100%;
+            background: var(--roxo);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        .btn-add-copo:hover { filter: brightness(1.1); }
+        .barra-inferior {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 12px 15px;
+            box-shadow: 0 -3px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            z-index: 100;
+        }
+        .btn-ver-carrinho {
+            width: 100%;
+            max-width: 500px;
+            background: var(--verde);
+            color: white;
+            text-decoration: none;
+            padding: 14px 18px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-ver-carrinho.vazio {
+            background: #90a4ae;
+        }
+
+        .item-esquerda {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .thumb-item {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid #e0d7ec;
+            background-color: #f4f1f8;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body data-limite-gratis="{{ limite_gratis }}" data-preco-adicional="{{ preco_adicional }}">
+
+<header>
+    <h1>Monte seu Açaí</h1>
+    <p>Adicione copos e combine com geladinhos no carrinho</p>
+    <div class="nav-tabs">
+        <a href="/" class="ativo">🍨 Açaí</a>
+        <a href="/geladinhos">🧊 Geladinhos</a>
+        <a href="/carrinho" id="nav-carrinho-link">🛒 Carrinho (0)</a>
+    </div>
+</header>
+
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h2>1. Tamanho do Copo</h2>
+            <span class="badge">Obrigatório</span>
+        </div>
+        {% for t in tamanhos %}
+        <label class="item">
+            <span><strong>{{ t.nome }}</strong> - R$ {{ "%.2f"|format(t.preco)|replace('.', ',') }}</span>
+            <input type="radio" name="tamanho" value="{{ t.id }}" data-nome="{{ t.nome }}" data-preco="{{ t.preco }}" onchange="calcularCopoAtual()" {% if loop.first %}checked{% endif %}>
+        </label>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2>2. Complementos deste Copo</h2>
+            <span id="contador-badge" class="badge">0 de {{ limite_gratis }} grátis</span>
+        </div>
+        <p class="regra-info">
+            Até <strong>{{ limite_gratis }} complementos grátis</strong> por copo. Adicional: <strong>R$ {{ "%.2f"|format(preco_adicional)|replace('.', ',') }}</strong> cada.
+        </p>
+        {% for comp in complementos %}
+        <label class="item">
+            <div class="item-esquerda">
+                <img src="{{ url_for('static', filename='img/' + comp.img) }}" alt="{{ comp.nome }}" class="thumb-item" onerror="this.style.display='none'">
+                <span>{{ comp.nome }}</span>
+            </div>
+            <input type="checkbox" name="complementos" value="{{ comp.nome }}" onchange="calcularCopoAtual()">
+        </label>
+        {% endfor %}
+
+        <div style="margin-top: 16px; padding-top: 12px; border-top: 1px dashed #e0d7ec;">
+            <div class="card-header">
+                <h2>3. Adicionais Especiais</h2>
+                <span class="badge extra">Cobrado à parte</span>
+            </div>
+            {% for add in adicionais_pagos %}
+            <label class="item">
+                <div class="item-esquerda">
+                    <img src="{{ url_for('static', filename='img/' + add.img) }}" alt="{{ add.nome }}" class="thumb-item" onerror="this.style.display='none'">
+                    <span><strong>{{ add.nome }}</strong> (+ R$ {{ "%.2f"|format(add.preco)|replace('.', ',') }})</span>
+                </div>
+                <input type="checkbox" name="adicionais_pagos" value="{{ add.id }}" data-nome="{{ add.nome }}" data-preco="{{ add.preco }}" onchange="calcularCopoAtual()">
+            </label>
+            {% endfor %}
+        </div>
+
+        <button type="button" class="btn-add-copo" id="btn-add-copo" onclick="adicionarAoCarrinho()">
+            <span id="texto-btn-add">+ Adicionar Copo ao Carrinho</span>
+            <span id="subtotal-copo">R$ 0,00</span>
+        </button>
+    </div>
+</div>
+
+<div class="barra-inferior">
+    <a href="/carrinho" id="barra-carrinho" class="btn-ver-carrinho vazio">
+        <span id="resumo-carrinho-texto">🛒 Carrinho Vazio</span>
+        <span id="resumo-carrinho-total">R$ 0,00</span>
+    </a>
+</div>
+
+<script>
+    const LIMITE_GRATIS = parseInt(document.body.getAttribute('data-limite-gratis'), 10) || 3;
+    const PRECO_ADICIONAL = parseFloat(document.body.getAttribute('data-preco-adicional')) || 2.50;
+    const STORAGE_KEY = "blaster_carrinho_v1";
+
+    function obterCarrinho() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function salvarCarrinho(lista) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+        atualizarBarraCarrinho();
+    }
+
+    function atualizarBarraCarrinho() {
+        const carrinho = obterCarrinho();
+        let totalItens = 0;
+        let totalValor = 0;
+
+        carrinho.forEach(item => {
+            if (item.tipo === "geladinho") {
+                totalItens += item.quantidade;
+                totalValor += item.preco * item.quantidade;
+            } else {
+                totalItens += 1;
+                totalValor += item.subtotal;
+            }
+        });
+
+        document.getElementById('nav-carrinho-link').innerText = `🛒 Carrinho (${totalItens})`;
+        const barra = document.getElementById('barra-carrinho');
+        const textoEl = document.getElementById('resumo-carrinho-texto');
+        const totalEl = document.getElementById('resumo-carrinho-total');
+
+        if (totalItens === 0) {
+            barra.classList.add('vazio');
+            textoEl.innerText = "🛒 Carrinho Vazio";
+            totalEl.innerText = "R$ 0,00";
+        } else {
+            barra.classList.remove('vazio');
+            textoEl.innerText = `🛒 Ver Carrinho (${totalItens} ${totalItens === 1 ? 'item' : 'itens'})`;
+            totalEl.innerText = `R$ ${totalValor.toFixed(2).replace('.', ',')}`;
+        }
+    }
+
+    function calcularCopoAtual() {
+        const tamanhoEl = document.querySelector('input[name="tamanho"]:checked');
+        const precoBase = parseFloat(tamanhoEl.getAttribute('data-preco'));
+        const qtdComplementos = document.querySelectorAll('input[name="complementos"]:checked').length;
+
+        const qtdExtras = Math.max(0, qtdComplementos - LIMITE_GRATIS);
+        const valorExtras = qtdExtras * PRECO_ADICIONAL;
+
+        // Soma os adicionais pagos (ex: Nutella R$ 4,00)
+        let valorPagos = 0;
+        document.querySelectorAll('input[name="adicionais_pagos"]:checked').forEach(cb => {
+            valorPagos += parseFloat(cb.getAttribute('data-preco')) || 0;
+        });
+
+        const subtotal = precoBase + valorExtras + valorPagos;
+
+        const badge = document.getElementById('contador-badge');
+        if (qtdExtras === 0) {
+            badge.innerText = `${qtdComplementos} de ${LIMITE_GRATIS} grátis`;
+            badge.classList.remove('extra');
+        } else {
+            const extraFmt = valorExtras.toFixed(2).replace('.', ',');
+            badge.innerText = `+${qtdExtras} extra(s) (+ R$ ${extraFmt})`;
+            badge.classList.add('extra');
+        }
+
+        document.getElementById('subtotal-copo').innerText = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
+        return {
+            tamanho_id: tamanhoEl.value,
+            tamanho_nome: tamanhoEl.getAttribute('data-nome'),
+            qtd_extras: qtdExtras,
+            subtotal: subtotal
+        };
+    }
+
+    function adicionarAoCarrinho() {
+        const infoCopo = calcularCopoAtual();
+        const checkboxesComuns = document.querySelectorAll('input[name="complementos"]:checked');
+        const complementosEscolhidos = Array.from(checkboxesComuns).map(cb => cb.value);
+
+        const checkboxesPagos = document.querySelectorAll('input[name="adicionais_pagos"]:checked');
+        const adicionaisPagosIds = Array.from(checkboxesPagos).map(cb => cb.value);
+        const adicionaisPagosNomes = Array.from(checkboxesPagos).map(cb => {
+            const preco = parseFloat(cb.getAttribute('data-preco')).toFixed(2).replace('.', ',');
+            return `${cb.getAttribute('data-nome')} (+ R$ ${preco})`;
+        });
+
+        const carrinho = obterCarrinho();
+        carrinho.push({
+            tipo: "acai",
+            tamanho_id: infoCopo.tamanho_id,
+            tamanho_nome: infoCopo.tamanho_nome,
+            complementos: complementosEscolhidos,
+            adicionais_pagos: adicionaisPagosIds,
+            todos_nomes_exibicao: [...complementosEscolhidos, ...adicionaisPagosNomes],
+            qtd_extras: infoCopo.qtd_extras,
+            subtotal: infoCopo.subtotal
+        });
+        salvarCarrinho(carrinho);
+
+        checkboxesComuns.forEach(cb => cb.checked = false);
+        checkboxesPagos.forEach(cb => cb.checked = false);
+        calcularCopoAtual();
+
+        const btn = document.getElementById('btn-add-copo');
+        const textoBtn = document.getElementById('texto-btn-add');
+        btn.style.background = "#2e7d32";
+        textoBtn.innerText = "✅ Copo Adicionado ao Carrinho!";
+        setTimeout(() => {
+            btn.style.background = "";
+            textoBtn.innerText = "+ Adicionar Copo ao Carrinho";
+        }, 1800);
+    }
+
+    calcularCopoAtual();
+    atualizarBarraCarrinho();
+</script>
+
+</body>
+</html>

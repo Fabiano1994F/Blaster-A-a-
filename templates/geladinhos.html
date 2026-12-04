@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Digital - Geladinhos</title>
+    <style>
+        :root {
+            --azul: #0277bd;
+            --azul-escuro: #01579b;
+            --azul-claro: #e1f5fe;
+            --dourado: #ef6c00;
+            --dourado-claro: #fff3e0;
+            --verde: #25d366;
+            --fundo: #f0f6fa;
+        }
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background-color: var(--fundo);
+            margin: 0;
+            padding-bottom: 100px;
+            color: #222;
+        }
+        header {
+            background: linear-gradient(135deg, var(--azul), var(--azul-escuro));
+            color: white;
+            text-align: center;
+            padding: 22px 15px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+        header h1 { margin: 0 0 5px; font-size: 1.5rem; }
+        header p { margin: 0 0 12px; font-size: 0.9rem; opacity: 0.9; }
+        .nav-tabs {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.18);
+            padding: 4px;
+            border-radius: 20px;
+            gap: 6px;
+        }
+        .nav-tabs a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 6px 14px;
+            border-radius: 16px;
+        }
+        .nav-tabs a.ativo {
+            background: white;
+            color: var(--azul-escuro);
+        }
+        .container {
+            max-width: 500px;
+            margin: 15px auto;
+            padding: 0 15px;
+        }
+        .card {
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: var(--azul-escuro);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+        h2.titulo-gourmet {
+            color: var(--dourado);
+        }
+        .badge {
+            background: var(--azul-claro);
+            color: var(--azul-escuro);
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        .badge.gourmet {
+            background: var(--dourado-claro);
+            color: var(--dourado);
+        }
+        .sabor-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .sabor-item:last-child { border-bottom: none; }
+        .sabor-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .sabor-nome {
+            font-weight: 600;
+            font-size: 0.98rem;
+        }
+        .sabor-preco {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .controle-qtd {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-qtd {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background: #f8f9fa;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--azul-escuro);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-qtd.mais {
+            background: var(--azul);
+            color: white;
+            border-color: var(--azul);
+        }
+        .btn-qtd.mais.gourmet {
+            background: var(--dourado);
+            border-color: var(--dourado);
+        }
+        .valor-qtd {
+            min-width: 22px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        .btn-add-geladinhos {
+            width: 100%;
+            background: var(--azul);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        .btn-add-geladinhos:disabled {
+            background: #b0bec5;
+            cursor: not-allowed;
+        }
+        .barra-inferior {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            padding: 12px 15px;
+            box-shadow: 0 -3px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            z-index: 100;
+        }
+        .btn-ver-carrinho {
+            width: 100%;
+            max-width: 500px;
+            background: var(--verde);
+            color: white;
+            text-decoration: none;
+            padding: 14px 18px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-ver-carrinho.vazio {
+            background: #90a4ae;
+        }
+
+        .sabor-esquerda {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .thumb-sabor {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid #d0e8f5;
+            background-color: #f0f6fa;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Geladinhos Cremosos</h1>
+    <p>Escolha seus sabores e adicione ao carrinho</p>
+    <div class="nav-tabs">
+        <a href="/">🍨 Açaí</a>
+        <a href="/geladinhos" class="ativo">🧊 Geladinhos</a>
+        <a href="/carrinho" id="nav-carrinho-link">🛒 Carrinho (0)</a>
+    </div>
+</header>
+
+<div class="container">
+    <!-- LINHA TRADICIONAL -->
+    <div class="card">
+        <div class="card-header">
+            <h2>1. Linha Tradicional</h2>
+            <span class="badge">Cremosos</span>
+        </div>
+       {% for item in tradicionais %}
+        <div class="sabor-item" data-id="{{ item.id }}" data-nome="{{ item.nome }}" data-preco="{{ item.preco }}" data-categoria="Tradicional">
+            <div class="sabor-esquerda">
+                <img src="{{ url_for('static', filename='img/' + item.img) }}" alt="{{ item.nome }}" class="thumb-sabor" onerror="this.style.display='none'">
+                <div class="sabor-info">
+                    <span class="sabor-nome">{{ item.nome }}</span>
+                    <span class="sabor-preco">R$ {{ "%.2f"|format(item.preco)|replace('.', ',') }}</span>
+                </div>
+            </div>
+            <div class="controle-qtd">
+                <button type="button" class="btn-qtd" onclick="alterarQtd(this, -1)">-</button>
+                <span class="valor-qtd" id="qtd-{{ item.id }}">0</span>
+                <button type="button" class="btn-qtd mais" onclick="alterarQtd(this, 1)">+</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- LINHA GOURMET -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="titulo-gourmet">2. Linha Gourmet</h2>
+            <span class="badge gourmet">Com Nutella</span>
+        </div>
+       {% for item in gourmet %}
+        <div class="sabor-item" data-id="{{ item.id }}" data-nome="{{ item.nome }}" data-preco="{{ item.preco }}" data-categoria="Gourmet">
+            <div class="sabor-esquerda">
+                <img src="{{ url_for('static', filename='img/' + item.img) }}" alt="{{ item.nome }}" class="thumb-sabor" onerror="this.style.display='none'">
+                <div class="sabor-info">
+                    <span class="sabor-nome">{{ item.nome }}</span>
+                    <span class="sabor-preco">R$ {{ "%.2f"|format(item.preco)|replace('.', ',') }}</span>
+                </div>
+            </div>
+            <div class="controle-qtd">
+                <button type="button" class="btn-qtd" onclick="alterarQtd(this, -1)">-</button>
+                <span class="valor-qtd" id="qtd-{{ item.id }}">0</span>
+                <button type="button" class="btn-qtd mais gourmet" onclick="alterarQtd(this, 1)">+</button>
+            </div>
+        </div>
+        {% endfor %}
+
+        <button type="button" id="btn-add-geladinhos" class="btn-add-geladinhos" onclick="adicionarGeladinhosAoCarrinho()" disabled style="margin-top: 14px;">
+            <span id="texto-btn-add">Selecione os sabores acima</span>
+            <span id="subtotal-selecao">R$ 0,00</span>
+        </button>
+    </div>
+</div>
+
+<div class="barra-inferior">
+    <a href="/carrinho" id="barra-carrinho" class="btn-ver-carrinho vazio">
+        <span id="resumo-carrinho-texto">🛒 Carrinho Vazio</span>
+        <span id="resumo-carrinho-total">R$ 0,00</span>
+    </a>
+</div>
+
+<script>
+    const STORAGE_KEY = "blaster_carrinho_v1";
+    const quantidades = {};
+
+    function obterCarrinho() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function salvarCarrinho(lista) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+        atualizarBarraCarrinho();
+    }
+
+    function atualizarBarraCarrinho() {
+        const carrinho = obterCarrinho();
+        let totalItens = 0;
+        let totalValor = 0;
+
+        carrinho.forEach(item => {
+            if (item.tipo === "geladinho") {
+                totalItens += item.quantidade;
+                totalValor += item.preco * item.quantidade;
+            } else {
+                totalItens += 1;
+                totalValor += item.subtotal;
+            }
+        });
+
+        document.getElementById('nav-carrinho-link').innerText = `🛒 Carrinho (${totalItens})`;
+        const barra = document.getElementById('barra-carrinho');
+        const textoEl = document.getElementById('resumo-carrinho-texto');
+        const totalEl = document.getElementById('resumo-carrinho-total');
+
+        if (totalItens === 0) {
+            barra.classList.add('vazio');
+            textoEl.innerText = "🛒 Carrinho Vazio";
+            totalEl.innerText = "R$ 0,00";
+        } else {
+            barra.classList.remove('vazio');
+            textoEl.innerText = `🛒 Ver Carrinho (${totalItens} ${totalItens === 1 ? 'item' : 'itens'})`;
+            totalEl.innerText = `R$ ${totalValor.toFixed(2).replace('.', ',')}`;
+        }
+    }
+
+    function alterarQtd(botao, delta) {
+        const linha = botao.closest('.sabor-item');
+        const id = linha.getAttribute('data-id');
+        const atual = quantidades[id] || 0;
+        const novoValor = Math.max(0, atual + delta);
+
+        quantidades[id] = novoValor;
+        document.getElementById('qtd-' + id).innerText = novoValor;
+
+        atualizarSelecaoAtual();
+    }
+
+    function atualizarSelecaoAtual() {
+        let totalUnidades = 0;
+        let valorSelecao = 0;
+
+        document.querySelectorAll('.sabor-item').forEach(linha => {
+            const id = linha.getAttribute('data-id');
+            const preco = parseFloat(linha.getAttribute('data-preco'));
+            const qtd = quantidades[id] || 0;
+
+            totalUnidades += qtd;
+            valorSelecao += qtd * preco;
+        });
+
+        const btn = document.getElementById('btn-add-geladinhos');
+        const textoBtn = document.getElementById('texto-btn-add');
+        const totalEl = document.getElementById('subtotal-selecao');
+
+        if (totalUnidades === 0) {
+            btn.disabled = true;
+            textoBtn.innerText = "Selecione os sabores acima";
+            totalEl.innerText = "R$ 0,00";
+        } else {
+            btn.disabled = false;
+            textoBtn.innerText = `+ Adicionar (${totalUnidades} ${totalUnidades === 1 ? 'unid.' : 'unids.'}) ao Carrinho`;
+            totalEl.innerText = `R$ ${valorSelecao.toFixed(2).replace('.', ',')}`;
+        }
+    }
+
+    function adicionarGeladinhosAoCarrinho() {
+        const carrinho = obterCarrinho();
+
+        document.querySelectorAll('.sabor-item').forEach(linha => {
+            const id = linha.getAttribute('data-id');
+            const nome = linha.getAttribute('data-nome');
+            const preco = parseFloat(linha.getAttribute('data-preco'));
+            const categoria = linha.getAttribute('data-categoria');
+            const qtd = quantidades[id] || 0;
+
+            if (qtd > 0) {
+                // Se o mesmo sabor já estiver no carrinho, soma a quantidade
+                const existente = carrinho.find(item => item.tipo === "geladinho" && item.id === id);
+                if (existente) {
+                    existente.quantidade += qtd;
+                } else {
+                    carrinho.push({
+                        tipo: "geladinho",
+                        id: id,
+                        nome: nome,
+                        categoria: categoria,
+                        preco: preco,
+                        quantidade: qtd
+                    });
+                }
+
+                // Zera o contador da tela após adicionar
+                quantidades[id] = 0;
+                document.getElementById('qtd-' + id).innerText = 0;
+            }
+        });
+
+        salvarCarrinho(carrinho);
+        atualizarSelecaoAtual();
+
+        const btn = document.getElementById('btn-add-geladinhos');
+        const textoBtn = document.getElementById('texto-btn-add');
+        btn.style.background = "#2e7d32";
+        btn.disabled = false;
+        textoBtn.innerText = "✅ Geladinhos Adicionados ao Carrinho!";
+        setTimeout(() => {
+            btn.style.background = "";
+            atualizarSelecaoAtual();
+        }, 1800);
+    }
+
+    atualizarBarraCarrinho();
+</script>
+
+</body>
+</html>
