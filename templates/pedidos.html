@@ -3,343 +3,312 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel de Pedidos - {{ nome_loja }}</title>
+    <title>Pedidos - {{ nome_loja }}</title>
     <style>
         :root {
             --roxo: #4a148c;
+            --roxo-escuro: #310b61;
             --verde: #2e7d32;
-            --fundo: #f4f1f8;
             --laranja: #ef6c00;
+            --fundo: #f4f1f8;
         }
         * {
             box-sizing: border-box;
             font-family: 'Segoe UI', Roboto, sans-serif;
         }
         body {
-            background: var(--fundo);
+            background-color: var(--fundo);
             margin: 0;
-            padding: 20px;
+            padding-bottom: 40px;
             color: #222;
         }
-        .topo {
-            max-width: 900px;
-            margin: 0 auto 20px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--roxo);
+        header {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
             color: white;
-            padding: 15px 20px;
-            border-radius: 12px;
+            text-align: center;
+            padding: 20px 15px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
         }
-        .topo h1 { margin: 0; font-size: 1.3rem; }
-        .topo-acoes {
-            display: flex;
-            gap: 10px;
-            align-items: center;
+        header h1 { margin: 0 0 4px; font-size: 1.4rem; }
+        header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+        .container {
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 0 15px;
         }
-        .btn-som {
-            background: var(--laranja);
-            color: white;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        .btn-som.ativo {
-            background: var(--verde);
-        }
-        .btn-voltar {
-            background: white;
-            color: var(--roxo);
-            text-decoration: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 0.9rem;
-        }
-        .grid-pedidos {
-            max-width: 900px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 16px;
-        }
-        .comanda-card {
+        .pedido-card {
             background: white;
             border-radius: 12px;
             padding: 16px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            border-top: 5px solid var(--roxo);
+            margin-bottom: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            border-left: 6px solid var(--laranja);
+        }
+        .pedido-card.concluido {
+            border-left-color: var(--verde);
+            opacity: 0.78;
+        }
+        .pedido-topo {
             display: flex;
-            flex-direction: column;
             justify-content: space-between;
-        }
-        .comanda-card.concluido {
-            border-top-color: #9e9e9e;
-            opacity: 0.75;
-        }
-        .comanda-card.novo-destaque {
-            animation: piscarBorda 1.5s ease-in-out 3;
-        }
-        @keyframes piscarBorda {
-            0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-            50% { box-shadow: 0 0 20px rgba(74, 20, 140, 0.7); }
-        }
-        .comanda-cabecalho {
+            align-items: center;
             border-bottom: 1px dashed #ccc;
-            padding-bottom: 8px;
+            padding-bottom: 10px;
             margin-bottom: 10px;
         }
-        .comanda-loja {
-            display: none;
-            font-weight: bold;
-            text-align: center;
-            font-size: 14px;
-            margin-bottom: 4px;
-        }
-        .pedido-num {
+        .pedido-id {
             font-size: 1.15rem;
             font-weight: bold;
             color: var(--roxo);
-            display: flex;
-            justify-content: space-between;
         }
-        .status-tag {
-            font-size: 0.75rem;
-            padding: 3px 8px;
-            border-radius: 10px;
+        .status-badge {
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 12px;
             background: #fff3e0;
-            color: #e65100;
+            color: var(--laranja);
         }
-        .status-tag.ok {
+        .pedido-card.concluido .status-badge {
             background: #e8f5e9;
             color: var(--verde);
         }
-        .info-cliente {
-            font-size: 0.9rem;
-            margin-bottom: 10px;
-            line-height: 1.4;
+        .info-linha {
+            font-size: 0.92rem;
+            margin: 4px 0;
         }
-        .obs-box {
-            background: #fff8e1;
-            border-left: 3px solid #ffa000;
-            padding: 6px 10px;
-            margin-bottom: 10px;
-            font-size: 0.85rem;
-            color: #333;
-        }
-        .copo-box {
+        .itens-lista {
             background: #faf8fc;
-            border-left: 3px solid var(--roxo);
-            padding: 8px 10px;
+            border: 1px solid #e0d7ec;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin: 12px 0;
+        }
+        .item-bloco {
             margin-bottom: 8px;
-            font-size: 0.88rem;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #ddd;
         }
-        .copo-titulo {
+        .item-bloco:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .item-titulo {
             font-weight: bold;
-            margin-bottom: 3px;
-        }
-        .copo-lista {
-            margin: 0;
-            padding-left: 16px;
-            color: #444;
-        }
-        .comanda-rodape {
-            border-top: 1px dashed #ccc;
-            padding-top: 10px;
-            margin-top: 10px;
-        }
-        .total-linha {
+            font-size: 0.96rem;
             display: flex;
             justify-content: space-between;
-            font-size: 1.1rem;
-            font-weight: bold;
-            margin-bottom: 12px;
         }
-        .acoes {
+        .item-comp {
+            font-size: 0.86rem;
+            color: #444;
+            margin-top: 3px;
+            padding-left: 8px;
+        }
+        .pedido-rodape {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .total-valor {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #111;
+        }
+        .acoes-botoes {
             display: flex;
             gap: 8px;
         }
         .btn-imprimir {
-            flex: 1;
             background: var(--roxo);
             color: white;
             border: none;
-            padding: 10px;
+            padding: 9px 14px;
             border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
+            font-size: 0.9rem;
         }
         .btn-concluir {
             background: var(--verde);
             color: white;
             border: none;
-            padding: 10px 12px;
+            padding: 9px 14px;
             border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .cabecalho-cupom {
+            display: none;
         }
 
-        /* CONFIGURAÇÃO EXCLUSIVA PARA IMPRESSORA TÉRMICA (80mm / 48 Colunas) */
+        /* =========================================================
+           ESTILOS EXCLUSIVOS PARA IMPRESSORA TÉRMICA (80mm / 58mm)
+           ========================================================= */
         @media print {
             @page {
-                margin: 0;
                 size: 80mm auto;
+                margin: 0mm;
+            }
+            * {
+                font-family: 'Consolas', 'Courier New', monospace !important;
+                color: #000 !important;
+                background: transparent !important;
+                box-shadow: none !important;
             }
             body {
-                background: white;
-                padding: 0;
+                width: 72mm; /* Área útil segura para bobina de 80mm */
+                margin: 0 auto;
+                padding: 2mm 2mm 6mm 2mm;
+                font-size: 12px;
+                line-height: 1.3;
+            }
+            header, .acoes-botoes, .status-badge {
+                display: none !important;
+            }
+            .container {
+                width: 100%;
+                max-width: 100%;
                 margin: 0;
-                width: 76mm;
-                font-family: 'Courier New', Courier, monospace;
-                color: #000;
+                padding: 0;
             }
-            .topo, .acoes, .status-tag {
+            /* Oculta todos os cards exceto o pedido clicado para imprimir */
+            .pedido-card {
                 display: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                opacity: 1 !important;
             }
-            .grid-pedidos {
-                display: block;
-                width: 100%;
-            }
-            .comanda-card {
-                display: none !important;
-            }
-            .comanda-card.imprimindo {
+            .pedido-card.imprimindo-agora {
                 display: block !important;
-                box-shadow: none;
-                border: none;
-                border-radius: 0;
-                padding: 4mm;
-                width: 100%;
-                opacity: 1;
-                animation: none;
             }
-            .comanda-loja {
+            .cabecalho-cupom {
+                display: block !important;
+                text-align: center;
+                border-bottom: 1px dashed #000;
+                padding-bottom: 6px;
+                margin-bottom: 6px;
+            }
+            .cabecalho-cupom strong {
+                font-size: 14px;
                 display: block;
-                font-size: 15px;
+            }
+            .pedido-topo {
                 border-bottom: 1px dashed #000;
                 padding-bottom: 4px;
                 margin-bottom: 6px;
             }
-            .pedido-num {
-                color: #000;
+            .pedido-id {
                 font-size: 14px;
             }
-            .info-cliente {
+            .info-linha {
                 font-size: 12px;
-                color: #000;
+                margin: 2px 0;
             }
-            .obs-box {
-                background: none;
-                border: 1px dashed #000;
-                padding: 4px;
-                font-size: 12px;
-                color: #000;
+            .itens-lista {
+                border: none;
+                border-top: 1px dashed #000;
+                border-bottom: 1px dashed #000;
+                border-radius: 0;
+                padding: 6px 0;
+                margin: 6px 0;
             }
-            .copo-box {
-                background: none;
-                border-left: none;
+            .item-bloco {
                 border-bottom: 1px dotted #000;
-                padding: 4px 0;
+                padding-bottom: 4px;
+                margin-bottom: 4px;
+            }
+            .item-titulo {
                 font-size: 12px;
             }
-            .copo-lista {
-                color: #000;
+            .item-comp {
+                font-size: 11px;
+                padding-left: 4px;
             }
-            .total-linha {
-                font-size: 14px;
-                color: #000;
+            .pedido-rodape {
+                border-top: none;
+                margin-top: 4px;
+                padding-top: 2px;
+                justify-content: flex-end;
+            }
+            .total-valor {
+                font-size: 15px;
             }
         }
     </style>
 </head>
-<body data-ultimo-id="{{ pedidos[0].id if pedidos else 0 }}">
+<body>
 
-<div class="topo">
-    <h1>Fila de Pedidos - {{ nome_loja }}</h1>
-    <div class="topo-acoes">
-        <button type="button" id="btn-som" class="btn-som" onclick="alternarSom()">
-            🔇 Clique para Ativar Campainha
-        </button>
-        <a href="/" class="btn-voltar">+ Novo Pedido</a>
-    </div>
-</div>
+<header>
+    <h1>Painel de Pedidos - {{ nome_loja }}</h1>
+    <p>Atualização automática • Clique em "Imprimir Comanda" para bobina térmica</p>
+</header>
 
-<div class="grid-pedidos">
+<div class="container">
     {% if not pedidos %}
-        <p>Nenhum pedido registrado ainda.</p>
+        <div class="pedido-card" style="text-align: center; border-left-color: #999;">
+            Nenhum pedido registrado ainda.
+        </div>
     {% endif %}
 
     {% for p in pedidos %}
-    <div class="comanda-card {% if p.status == 'Concluído' %}concluido{% endif %}" id="pedido-{{ p.id }}">
-        <div>
-            <div class="comanda-cabecalho">
-                <div class="comanda-loja">{{ nome_loja }}</div>
-                <div class="pedido-num">
-                    <span>PEDIDO #{{ "%03d"|format(p.id) }}</span>
-                    <span class="status-tag {% if p.status == 'Concluído' %}ok{% endif %}">{{ p.status }}</span>
-                </div>
-                <small>{{ p.data_hora }}</small>
-            </div>
+    <div class="pedido-card {% if p.status == 'Concluído' %}concluido{% endif %}" id="card-pedido-{{ p.id }}">
+        <div class="cabecalho-cupom">
+            <strong>{{ nome_loja }}</strong>
+            <span>COMANDA DE PRODUÇÃO</span>
+        </div>
 
-            <div class="info-cliente">
-                <strong>Cliente:</strong> {{ p.cliente }}<br>
-                <strong>Entrega:</strong> {{ p.endereco }}<br>
-                <strong>Pgto:</strong> {{ p.pagamento }}
+        <div class="pedido-topo">
+            <div>
+                <span class="pedido-id">Pedido #{{ "%03d"|format(p.id) }}</span>
+                <div style="font-size: 0.82rem; color: #666;">{{ p.data_hora }}</div>
             </div>
+            <span class="status-badge">{{ p.status }}</span>
+        </div>
 
-            {% if p.observacao %}
-            <div class="obs-box">
-                <strong>Obs.:</strong> {{ p.observacao }}
-            </div>
-            {% endif %}
+        <div class="info-linha"><strong>Cliente:</strong> {{ p.cliente }}</div>
+        <div class="info-linha"><strong>Entrega:</strong> {{ p.endereco }}</div>
+        <div class="info-linha"><strong>Pagamento:</strong> {{ p.pagamento }}</div>
+        {% if p.observacao %}
+        <div class="info-linha"><strong>Obs.:</strong> {{ p.observacao }}</div>
+        {% endif %}
 
+        <div class="itens-lista">
             {% for item in p.itens %}
-            <div class="copo-box">
-                <div class="copo-titulo">
-                    {% if 'Geladinho' in item.tamanho %}
-                        {{ item.tamanho }}
-                    {% else %}
-                        Copo #{{ item.numero }}: {{ item.tamanho }}
-                    {% endif %}
-                    {% if item.qtd_extras > 0 %}(+{{ item.qtd_extras }} extra){% endif %}
-                    - R$ {{ "%.2f"|format(item.subtotal)|replace('.', ',') }}
+            <div class="item-bloco">
+                <div class="item-titulo">
+                    <span>{{ item.tamanho }}</span>
+                    <span>R$ {{ "%.2f"|format(item.subtotal)|replace('.', ',') }}</span>
                 </div>
-                {% if 'Geladinho' not in item.tamanho %}
-                <ul class="copo-lista">
-                    {% if item.complementos %}
-                        {% for comp in item.complementos %}
-                            <li>{{ comp }}</li>
-                        {% endfor %}
-                    {% else %}
-                        <li>Sem complementos</li>
-                    {% endif %}
-                </ul>
+                {% if item.complementos %}
+                <div class="item-comp">
+                    {% for comp in item.complementos %}
+                        • {{ comp }}<br>
+                    {% endfor %}
+                </div>
                 {% endif %}
             </div>
             {% endfor %}
         </div>
 
-        <div class="comanda-rodape">
-            <div class="total-linha">
-                <span>TOTAL:</span>
-                <span>R$ {{ "%.2f"|format(p.total)|replace('.', ',') }}</span>
-            </div>
-
-            <div class="acoes">
-                <button type="button" class="btn-imprimir" data-pedido-id="{{ p.id }}" onclick="imprimirComanda(this)">
+        <div class="pedido-rodape">
+            <div class="total-valor">TOTAL: R$ {{ "%.2f"|format(p.total)|replace('.', ',') }}</div>
+            <div class="acoes-botoes">
+                <button type="button" class="btn-imprimir" onclick="imprimirComanda({{ p.id }})">
                     🖨️ Imprimir Comanda
                 </button>
-
                 {% if p.status != 'Concluído' %}
-                <form action="/pedidos/{{ p.id }}/concluir" method="POST" style="margin:0;">
-                    <button type="submit" class="btn-concluir" title="Marcar como entregue">✓</button>
+                <form action="/pedidos/{{ p.id }}/concluir" method="POST" style="margin: 0;">
+                    <button type="submit" class="btn-concluir">✅ Concluir</button>
                 </form>
                 {% endif %}
             </div>
@@ -349,108 +318,28 @@
 </div>
 
 <script>
-    let ultimoIdConhecido = parseInt(document.body.getAttribute('data-ultimo-id'), 10) || 0;
-    let somAtivado = localStorage.getItem('campainha_acai') === 'true';
-    let audioCtx = null;
-
-    function atualizarBotaoSom() {
-        const btn = document.getElementById('btn-som');
-        if (somAtivado) {
-            btn.innerText = "🔊 Campainha Ativa";
-            btn.classList.add('ativo');
-        } else {
-            btn.innerText = "🔇 Clique para Ativar Campainha";
-            btn.classList.remove('ativo');
-        }
-    }
-
-    function tocarCampainha() {
-        try {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-
-            const agora = audioCtx.currentTime;
-
-            const osc1 = audioCtx.createOscillator();
-            const gain1 = audioCtx.createGain();
-            osc1.type = 'sine';
-            osc1.frequency.setValueAtTime(880, agora);
-            gain1.gain.setValueAtTime(0.4, agora);
-            gain1.gain.exponentialRampToValueAtTime(0.01, agora + 0.4);
-            osc1.connect(gain1);
-            gain1.connect(audioCtx.destination);
-            osc1.start(agora);
-            osc1.stop(agora + 0.4);
-
-            const osc2 = audioCtx.createOscillator();
-            const gain2 = audioCtx.createGain();
-            osc2.type = 'sine';
-            osc2.frequency.setValueAtTime(659.25, agora + 0.25);
-            gain2.gain.setValueAtTime(0.4, agora + 0.25);
-            gain2.gain.exponentialRampToValueAtTime(0.01, agora + 0.85);
-            osc2.connect(gain2);
-            gain2.connect(audioCtx.destination);
-            osc2.start(agora + 0.25);
-            osc2.stop(agora + 0.85);
-        } catch (e) {
-            console.warn("Navegador bloqueou áudio automático até interação:", e);
-        }
-    }
-
-    function alternarSom() {
-        somAtivado = !somAtivado;
-        localStorage.setItem('campainha_acai', somAtivado);
-        atualizarBotaoSom();
-
-        if (somAtivado) {
-            tocarCampainha();
-        }
-    }
-
-    async function verificarNovosPedidos() {
-        try {
-            const resposta = await fetch('/api/ultimo-pedido');
-            const dados = await resposta.json();
-
-            if (dados.ultimo_id > ultimoIdConhecido) {
-                sessionStorage.setItem('novo_pedido_chegou', 'true');
-                window.location.reload();
-            }
-        } catch (erro) {
-            console.error("Erro ao verificar novos pedidos:", erro);
-        }
-    }
-
-    function imprimirComanda(botao) {
-        const id = botao.getAttribute('data-pedido-id');
-        document.querySelectorAll('.comanda-card').forEach(card => {
-            card.classList.remove('imprimindo');
+    function imprimirComanda(pedidoId) {
+        document.querySelectorAll('.pedido-card').forEach(card => {
+            card.classList.remove('imprimindo-agora');
         });
-        const cardSelecionado = document.getElementById('pedido-' + id);
-        if (cardSelecionado) {
-            cardSelecionado.classList.add('imprimindo');
+
+        const cardAlvo = document.getElementById('card-pedido-' + pedidoId);
+        if (cardAlvo) {
+            cardAlvo.classList.add('imprimindo-agora');
             window.print();
         }
     }
 
-    atualizarBotaoSom();
-
-    if (sessionStorage.getItem('novo_pedido_chegou') === 'true') {
-        sessionStorage.removeItem('novo_pedido_chegou');
-        const primeiroCard = document.querySelector('.comanda-card');
-        if (primeiroCard) {
-            primeiroCard.classList.add('novo-destaque');
-        }
-        if (somAtivado) {
-            tocarCampainha();
-        }
-    }
-
-    setInterval(verificarNovosPedidos, 5000);
+    let ultimoIdConhecido = {{ pedidos[0].id if pedidos else 0 }};
+    setInterval(async () => {
+        try {
+            const resp = await fetch('/api/ultimo-pedido');
+            const dados = await resp.json();
+            if (dados.ultimo_id > ultimoIdConhecido) {
+                window.location.reload();
+            }
+        } catch (e) {}
+    }, 15000);
 </script>
 
 </body>
