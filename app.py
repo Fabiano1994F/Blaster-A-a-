@@ -1,6 +1,6 @@
 import json
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import urllib.parse
 from flask import Flask, jsonify, redirect, render_template, request, url_for
 
@@ -13,6 +13,7 @@ ENDERECO_LOJA = "R. Praia da Luz, 58 - Jardim Alto Alegre (Zona Leste), São Pau
 LIMITE_GRATIS = 3
 PRECO_ADICIONAL = 2.50
 DB_NAME = "pedidos.db"
+FUSO_SP = timezone(timedelta(hours=-3))
 
 # CONFIGURAÇÕES PIX (PAGBANK)
 CHAVE_PIX = "+5511981530914"
@@ -136,6 +137,14 @@ def init_db():
             status TEXT DEFAULT 'Pendente'
         )
     """)
+    conn.commit()
+    conn.close()
+
+
+def limpar_pedidos_antigos():
+    hoje_str = datetime.now(FUSO_SP).strftime("%d/%m/%Y")
+    conn = get_db_connection()
+    conn.execute("DELETE FROM pedidos WHERE data_hora NOT LIKE ?", (f"{hoje_str}%",))
     conn.commit()
     conn.close()
 
@@ -287,8 +296,8 @@ def finalizar():
                 f"{lista_comp}"
             )
 
-    # Salva no banco de dados SQLite
-    data_hora_atual = datetime.now().strftime("%d/%m/%Y %H:%M")
+    # Salva no banco de dados SQLite usando o horário oficial de São Paulo
+    data_hora_atual = datetime.now(FUSO_SP).strftime("%d/%m/%Y %H:%M")
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
@@ -356,6 +365,7 @@ def finalizar():
 
 @app.route("/pedidos", methods=["GET"])
 def listar_pedidos():
+    limpar_pedidos_antigos()
     conn = get_db_connection()
     rows = conn.execute("SELECT * FROM pedidos ORDER BY id DESC").fetchall()
     conn.close()
@@ -379,6 +389,7 @@ def listar_pedidos():
 
 @app.route("/api/ultimo-pedido", methods=["GET"])
 def api_ultimo_pedido():
+    limpar_pedidos_antigos()
     conn = get_db_connection()
     row = conn.execute("SELECT MAX(id) as max_id FROM pedidos").fetchone()
     conn.close()
