@@ -48,7 +48,7 @@ GELADINHOS_TRADICIONAIS = [
     {"id": "trad-coco", "nome": "Coco", "preco": 3.00, "img": "coco.jpeg"},
     {"id": "trad-chocolate", "nome": "Chocolate", "preco": 3.00, "img": "chocolate.jpeg"},
     {"id": "trad-goiaba", "nome": "Goiaba", "preco": 3.00, "img": "goiaba.jpeg"},
-    {"id": "trad-mousse-limao", "nome": "Mousse de Limão", "preco": 3.00, "img": "Limão.jpeg"},
+    {"id": "trad-mousse-limao", "nome": "Mousse de Limão", "preco": 3.00, "img": "limao.jpeg"},
     {"id": "trad-laranja", "nome": "Laranja", "preco": 3.00, "img": "laranja.jpeg"},
     {"id": "trad-morango", "nome": "Morango", "preco": 3.00, "img": "morango.jpeg"},
     {"id": "trad-maracuja", "nome": "Maracujá", "preco": 3.00, "img": "maracuja.jpeg"},
