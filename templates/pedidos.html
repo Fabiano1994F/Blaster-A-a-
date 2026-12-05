@@ -280,7 +280,7 @@
         }
     </style>
 </head>
-<body>
+<body data-ultimo-id="{{ pedidos[0].id if pedidos else 0 }}">
 
 <header>
     <h1>Painel de Pedidos - {{ nome_loja }}</h1>
@@ -345,7 +345,7 @@
         <div class="pedido-rodape">
             <div class="total-valor">TOTAL: R$ {{ "%.2f"|format(p.total)|replace('.', ',') }}</div>
             <div class="acoes-botoes">
-                <button type="button" class="btn-imprimir" onclick="imprimirComanda({{ p.id }})">
+                <button type="button" class="btn-imprimir" data-pedido-id="{{ p.id }}" onclick="imprimirComanda(this.dataset.pedidoId)">
                     🖨️ Imprimir Comanda
                 </button>
                 {% if p.status != 'Concluído' %}
@@ -442,7 +442,6 @@
 
     atualizarBotaoCampainha();
 
-    // Toca a campainha automaticamente se a página recarregou por causa de um pedido novo
     if (sessionStorage.getItem("blaster_novo_pedido_alerta") === "true") {
         sessionStorage.removeItem("blaster_novo_pedido_alerta");
         if (localStorage.getItem(SOM_KEY) === "true") {
@@ -450,8 +449,7 @@
         }
     }
 
-    // Verifica novos pedidos a cada 15 segundos
-    let ultimoIdConhecido = {{ pedidos[0].id if pedidos else 0 }};
+    let ultimoIdConhecido = Number(document.body.getAttribute('data-ultimo-id')) || 0;
     setInterval(async () => {
         try {
             const resp = await fetch('/api/ultimo-pedido');
