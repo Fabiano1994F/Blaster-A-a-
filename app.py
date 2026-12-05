@@ -1,10 +1,18 @@
 import json
+import os
 import sqlite3
 from datetime import datetime, timedelta, timezone
+from functools import wraps
 import urllib.parse
-from flask import Flask, jsonify, redirect, render_template, request, url_for
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "blaster-acai-chave-secreta-2026-sp")
+
+# CREDENCIAIS DO PAINEL DE PEDIDOS
+# Dica: Configure ADMIN_USUARIO e ADMIN_SENHA nas Environment Variables do Render
+ADMIN_USUARIO = os.environ.get("ADMIN_USUARIO", "fabiano")
+ADMIN_SENHA = os.environ.get("ADMIN_SENHA", "blaster2026")
 
 # CONFIGURAÇÕES DA LOJA
 NOME_LOJA = "BLASTER AÇAÍ & GELADINHO"
@@ -63,6 +71,18 @@ GELADINHOS_GOURMET = [
     {"id": "gourmet-morango-nutella", "nome": "Morango com Nutella", "preco": 5.00, "img": "morangogourmet.jpeg"},
     {"id": "gourmet-maracuja-nutella", "nome": "Maracujá com Nutella", "preco": 5.00, "img": "maracujagourmet.jpeg"},
 ]
+
+
+# --- DECORADOR DE AUTENTICAÇÃO ---
+def login_obrigatorio(f):
+    @wraps(f)
+    def funcao_protegida(*args, **kwargs):
+        if not session.get("admin_logado"):
+            if request.path.startswith("/api/"):
+                return jsonify({"erro": "Não autorizado"}), 401
+            return redirect(url_for("login"))
+        return f(*args, **kwargs)
+    return funcao_protegida
 
 
 # --- GERADOR OFICIAL DE PIX COPIA E COLA (PADRÃO BANCO CENTRAL / EMV) ---
@@ -150,6 +170,32 @@ def limpar_pedidos_antigos():
 
 
 init_db()
+
+
+# --- ROTAS DE LOGIN E LOGOUT ---
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if session.get("admin_logado"):
+        return redirect(url_for("listar_pedidos"))
+
+    erro = None
+    if request.method == "POST":
+        usuario = request.form.get("usuario", "").strip()
+        senha = request.form.get("senha", "").strip()
+
+        if usuario == ADMIN_USUARIO and senha == ADMIN_SENHA:
+            session["admin_logado"] = True
+            return redirect(url_for("listar_pedidos"))
+        else:
+            erro = "Usuário ou senha incorretos."
+
+    return render_template("login.html", nome_loja=NOME_LOJA, erro=erro)
+
+
+@app.route("/logout", methods=["GET"])
+def logout():
+    session.pop("admin_logado", None)
+    return redirect(url_for("login"))
 
 
 # --- ROTAS DAS PÁGINAS ---
@@ -256,7 +302,6 @@ def finalizar():
             qtd_extras = max(0, qtd_escolhidos - LIMITE_GRATIS)
             valor_extras = qtd_extras * PRECO_ADICIONAL
 
-            # Calcula adicionais pagos obrigatórios (ex: Nutella R$ 4,00)
             valor_pagos = 0.0
             nomes_pagos_lista = []
             for p_id in pagos_ids:
@@ -364,6 +409,7 @@ def finalizar():
 
 
 @app.route("/pedidos", methods=["GET"])
+@login_obrigatorio
 def listar_pedidos():
     limpar_pedidos_antigos()
     conn = get_db_connection()
@@ -388,6 +434,7 @@ def listar_pedidos():
 
 
 @app.route("/api/ultimo-pedido", methods=["GET"])
+@login_obrigatorio
 def api_ultimo_pedido():
     limpar_pedidos_antigos()
     conn = get_db_connection()
@@ -398,6 +445,7 @@ def api_ultimo_pedido():
 
 
 @app.route("/pedidos/<int:pedido_id>/concluir", methods=["POST"])
+@login_obrigatorio
 def concluir_pedido(pedido_id):
     conn = get_db_connection()
     conn.execute(

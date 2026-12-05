@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso Restrito - {{ nome_loja }}</title>
+    <style>
+        :root {
+            --roxo: #4a148c;
+            --roxo-escuro: #310b61;
+            --fundo: #f4f1f8;
+        }
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .login-card {
+            background: white;
+            width: 100%;
+            max-width: 380px;
+            border-radius: 14px;
+            padding: 28px 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+            text-align: center;
+        }
+        .login-card h1 {
+            margin: 0 0 6px;
+            font-size: 1.35rem;
+            color: var(--roxo);
+        }
+        .login-card p {
+            margin: 0 0 20px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .erro-msg {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+        .campo {
+            text-align: left;
+            margin-bottom: 14px;
+        }
+        .campo label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        .campo input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1.5px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .campo input:focus {
+            outline: none;
+            border-color: var(--roxo);
+        }
+        .btn-entrar {
+            width: 100%;
+            background: var(--roxo);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        .btn-entrar:hover {
+            background: var(--roxo-escuro);
+        }
+        .link-voltar {
+            display: inline-block;
+            margin-top: 16px;
+            font-size: 0.85rem;
+            color: #666;
+            text-decoration: none;
+        }
+        .link-voltar:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <h1>🔒 Painel Administrativo</h1>
+    <p>{{ nome_loja }}</p>
+
+    {% if erro %}
+    <div class="erro-msg">{{ erro }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+        <div class="campo">
+            <label for="usuario">Usuário</label>
+            <input type="text" id="usuario" name="usuario" required autofocus autocomplete="username">
+        </div>
+        <div class="campo">
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-entrar">Entrar no Painel</button>
+    </form>
+
+    <a href="/" class="link-voltar">← Voltar para o cardápio</a>
+</div>
+
+</body>
+</html>
