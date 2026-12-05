@@ -30,7 +30,42 @@
             box-shadow: 0 3px 8px rgba(0,0,0,0.15);
         }
         header h1 { margin: 0 0 4px; font-size: 1.4rem; }
-        header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+        header p { margin: 0 0 12px; font-size: 0.9rem; opacity: 0.9; }
+        .barra-campainha {
+            display: inline-flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn-campainha {
+            background: #ff9800;
+            color: #111;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.88rem;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: background 0.2s;
+        }
+        .btn-campainha.ativa {
+            background: #4caf50;
+            color: white;
+        }
+        .btn-testar-som {
+            background: rgba(255,255,255,0.18);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.45);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .btn-testar-som:hover {
+            background: rgba(255,255,255,0.28);
+        }
         .container {
             max-width: 700px;
             margin: 20px auto;
@@ -164,7 +199,7 @@
                 box-shadow: none !important;
             }
             body {
-                width: 72mm; /* Área útil segura para bobina de 80mm */
+                width: 72mm;
                 margin: 0 auto;
                 padding: 2mm 2mm 6mm 2mm;
                 font-size: 12px;
@@ -179,7 +214,6 @@
                 margin: 0;
                 padding: 0;
             }
-            /* Oculta todos os cards exceto o pedido clicado para imprimir */
             .pedido-card {
                 display: none !important;
                 border: none !important;
@@ -251,6 +285,14 @@
 <header>
     <h1>Painel de Pedidos - {{ nome_loja }}</h1>
     <p>Atualização automática • Clique em "Imprimir Comanda" para bobina térmica</p>
+    <div class="barra-campainha">
+        <button type="button" id="btn-campainha" class="btn-campainha" onclick="alternarCampainha()">
+            🔕 Campainha Desativada (Clique para ativar)
+        </button>
+        <button type="button" class="btn-testar-som" onclick="tocarCampainha()">
+            🔊 Testar Som
+        </button>
+    </div>
 </header>
 
 <div class="container">
@@ -318,6 +360,74 @@
 </div>
 
 <script>
+    const SOM_KEY = "blaster_campainha_ativa";
+    let audioCtx = null;
+
+    function inicializarAudio() {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    function tocarCampainha() {
+        try {
+            inicializarAudio();
+            const agora = audioCtx.currentTime;
+
+            // Primeiro toque (Ding - Mi5)
+            const osc1 = audioCtx.createOscillator();
+            const gain1 = audioCtx.createGain();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(659.25, agora);
+            gain1.gain.setValueAtTime(0.35, agora);
+            gain1.gain.exponentialRampToValueAtTime(0.001, agora + 0.45);
+            osc1.connect(gain1);
+            gain1.connect(audioCtx.destination);
+            osc1.start(agora);
+            osc1.stop(agora + 0.45);
+
+            // Segundo toque (Dong - Dó5)
+            const osc2 = audioCtx.createOscillator();
+            const gain2 = audioCtx.createGain();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(523.25, agora + 0.25);
+            gain2.gain.setValueAtTime(0.35, agora + 0.25);
+            gain2.gain.exponentialRampToValueAtTime(0.001, agora + 0.85);
+            osc2.connect(gain2);
+            gain2.connect(audioCtx.destination);
+            osc2.start(agora + 0.25);
+            osc2.stop(agora + 0.85);
+        } catch (e) {
+            console.warn("Áudio bloqueado pelo navegador até interação do usuário.");
+        }
+    }
+
+    function atualizarBotaoCampainha() {
+        const ativa = localStorage.getItem(SOM_KEY) === "true";
+        const btn = document.getElementById('btn-campainha');
+        if (ativa) {
+            btn.classList.add('ativa');
+            btn.innerText = "🔔 Campainha Ativa";
+        } else {
+            btn.classList.remove('ativa');
+            btn.innerText = "🔕 Campainha Desativada (Clique para ativar)";
+        }
+    }
+
+    function alternarCampainha() {
+        const ativaAtual = localStorage.getItem(SOM_KEY) === "true";
+        const novoEstado = !ativaAtual;
+        localStorage.setItem(SOM_KEY, novoEstado ? "true" : "false");
+        atualizarBotaoCampainha();
+        if (novoEstado) {
+            tocarCampainha();
+        }
+    }
+
     function imprimirComanda(pedidoId) {
         document.querySelectorAll('.pedido-card').forEach(card => {
             card.classList.remove('imprimindo-agora');
@@ -330,13 +440,30 @@
         }
     }
 
+    atualizarBotaoCampainha();
+
+    // Toca a campainha automaticamente se a página recarregou por causa de um pedido novo
+    if (sessionStorage.getItem("blaster_novo_pedido_alerta") === "true") {
+        sessionStorage.removeItem("blaster_novo_pedido_alerta");
+        if (localStorage.getItem(SOM_KEY) === "true") {
+            tocarCampainha();
+        }
+    }
+
+    // Verifica novos pedidos a cada 15 segundos
     let ultimoIdConhecido = {{ pedidos[0].id if pedidos else 0 }};
     setInterval(async () => {
         try {
             const resp = await fetch('/api/ultimo-pedido');
             const dados = await resp.json();
             if (dados.ultimo_id > ultimoIdConhecido) {
-                window.location.reload();
+                sessionStorage.setItem("blaster_novo_pedido_alerta", "true");
+                if (localStorage.getItem(SOM_KEY) === "true") {
+                    tocarCampainha();
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    window.location.reload();
+                }
             }
         } catch (e) {}
     }, 15000);
