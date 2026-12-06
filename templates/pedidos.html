@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pedidos - {{ nome_loja }}</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         :root {
             --roxo: #4a148c;
@@ -200,7 +201,7 @@
             cursor: pointer;
             font-size: 0.9rem;
         }
-        .cabecalho-cupom {
+        .cabecalho-cupom, .via-cliente-bloco {
             display: none;
         }
 
@@ -228,7 +229,7 @@
             body {
                 width: 72mm;
                 margin: 0 auto;
-                padding: 2mm 2mm 6mm 2mm;
+                padding: 2mm 2mm 8mm 2mm;
                 font-size: 12px;
                 line-height: 1.3;
             }
@@ -304,6 +305,77 @@
             .total-valor {
                 font-size: 15px;
             }
+
+            /* --- 2ª VIA: CUPOM DO CLIENTE + DIVULGAÇÃO --- */
+            .via-cliente-bloco {
+                display: block !important;
+                margin-top: 10px;
+                padding-top: 8px;
+            }
+            .linha-corte {
+                text-align: center;
+                border-top: 1px dashed #000;
+                border-bottom: 1px dashed #000;
+                padding: 4px 0;
+                margin: 10px 0;
+                font-size: 11px;
+                font-weight: bold;
+            }
+            .cliente-titulo {
+                text-align: center;
+                border-bottom: 1px dashed #000;
+                padding-bottom: 5px;
+                margin-bottom: 6px;
+            }
+            .cliente-titulo strong {
+                font-size: 14px;
+                display: block;
+            }
+            .cliente-total {
+                text-align: right;
+                font-size: 14px;
+                font-weight: bold;
+                margin: 6px 0;
+            }
+            .qr-secao {
+                text-align: center;
+                border-top: 1px dashed #000;
+                padding-top: 8px;
+                margin-top: 8px;
+            }
+            .qr-secao-titulo {
+                font-size: 12px;
+                font-weight: bold;
+                margin-bottom: 3px;
+            }
+            .qr-secao-desc {
+                font-size: 11px;
+                margin-bottom: 6px;
+            }
+            .qr-box {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                margin: 6px auto;
+            }
+            .qr-box img, .qr-box canvas {
+                width: 115px !important;
+                height: 115px !important;
+                margin: 0 auto;
+            }
+            .fstech-info {
+                font-size: 10.5px;
+                line-height: 1.35;
+                text-align: center;
+                margin-top: 4px;
+            }
+            .rodape-agradecimento {
+                text-align: center;
+                font-size: 11px;
+                border-top: 1px dashed #000;
+                margin-top: 8px;
+                padding-top: 6px;
+            }
         }
     </style>
 </head>
@@ -312,7 +384,7 @@
 <header>
     <a href="/logout" class="btn-sair">🚪 Sair</a>
     <h1>Painel de Pedidos - {{ nome_loja }}</h1>
-    <p>Atualização automática • Clique em "Imprimir Comanda" para bobina térmica</p>
+    <p>Atualização automática • Clique em "Imprimir Comanda" para 2 vias (Loja + Cliente)</p>
     <div class="barra-campainha">
         <button type="button" id="btn-campainha" class="btn-campainha" onclick="alternarCampainha()">
             🔕 Campainha Desativada (Clique para ativar)
@@ -332,9 +404,12 @@
 
     {% for p in pedidos %}
     <div class="pedido-card {% if p.status == 'Concluído' %}concluido{% endif %}" id="card-pedido-{{ p.id }}">
+        <!-- =====================================================
+             1ª VIA: COMANDA DE PRODUÇÃO (LOJA)
+             ===================================================== -->
         <div class="cabecalho-cupom">
             <strong>{{ nome_loja }}</strong>
-            <span>COMANDA DE PRODUÇÃO</span>
+            <span>1ª VIA - COMANDA DE PRODUÇÃO</span>
         </div>
 
         <div class="pedido-topo">
@@ -383,12 +458,81 @@
                 {% endif %}
             </div>
         </div>
+
+        <!-- =====================================================
+             2ª VIA: CUPOM DO CLIENTE + QR CODES (APENAS NA IMPRESSÃO)
+             ===================================================== -->
+        <div class="via-cliente-bloco">
+            <div class="linha-corte">✂ - - - - - DESTAQUE AQUI - - - - - ✂</div>
+
+            <div class="cliente-titulo">
+                <strong>{{ nome_loja }}</strong>
+                <span>2ª VIA - COMPROVANTE DO CLIENTE</span>
+            </div>
+
+            <div class="info-linha"><strong>Pedido:</strong> #{{ "%03d"|format(p.id) }} ({{ p.data_hora }})</div>
+            <div class="info-linha"><strong>Cliente:</strong> {{ p.cliente }}</div>
+            <div class="info-linha"><strong>Entrega:</strong> {{ p.endereco }}</div>
+            <div class="info-linha"><strong>Pagamento:</strong> {{ p.pagamento }}</div>
+            {% if p.observacao %}
+            <div class="info-linha"><strong>Obs.:</strong> {{ p.observacao }}</div>
+            {% endif %}
+
+            <div class="itens-lista">
+                {% for item in p.itens %}
+                <div class="item-bloco">
+                    <div class="item-titulo">
+                        <span>{{ item.tamanho }}</span>
+                        <span>R$ {{ "%.2f"|format(item.subtotal)|replace('.', ',') }}</span>
+                    </div>
+                    {% if item.complementos %}
+                    <div class="item-comp">
+                        {% for comp in item.complementos %}
+                            • {{ comp }}<br>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="cliente-total">TOTAL PAGO: R$ {{ "%.2f"|format(p.total)|replace('.', ',') }}</div>
+
+            <!-- QR CODE 1: CARDÁPIO DIGITAL AÇAÍ & GELADINHO -->
+            <div class="qr-secao">
+                <div class="qr-secao-titulo">PEÇA NOVAMENTE PELO APP!</div>
+                <div class="qr-secao-desc">Aponte a câmera para o Cardápio Digital de Açaí e Geladinhos:</div>
+                <div class="qr-box" id="qr-cardapio-{{ p.id }}"></div>
+                <div style="font-size: 10px;">blaster-acai.onrender.com</div>
+            </div>
+
+            <!-- QR CODE 2: DIVULGAÇÃO F&S TECH -->
+            <div class="qr-secao">
+                <div class="qr-secao-titulo">F&amp;S TECH - SOLUÇÕES E PRODUTOS</div>
+                <div class="qr-secao-desc">Manutenção de Computadores, Sistemas Web e Tecnologia</div>
+                <div class="qr-box" id="qr-fstech-{{ p.id }}"></div>
+                <div class="fstech-info">
+                    <strong>WhatsApp:</strong> (11) 98153-0914<br>
+                    <strong>Site:</strong> fstechsolucoeseprodutos.com.br<br>
+                    <strong>CNPJ:</strong> 68.260.315/0001-01<br>
+                    <strong>End.:</strong> R. Praia da Luz, 58 - Jd. Alto Alegre<br>
+                    São Paulo - SP, CEP 03917-140
+                </div>
+            </div>
+
+            <div class="rodape-agradecimento">
+                Obrigado pela preferência!<br>
+                Volte sempre!
+            </div>
+        </div>
     </div>
     {% endfor %}
 </div>
 
 <script>
     const SOM_KEY = "blaster_campainha_ativa";
+    const URL_CARDAPIO = "https://blaster-acai.onrender.com";
+    const URL_FSTECH = "https://www.fstechsolucoeseprodutos.com.br/";
     let audioCtx = null;
 
     function inicializarAudio() {
@@ -456,6 +600,34 @@
         }
     }
 
+    function gerarQRCodesPedido(pedidoId) {
+        if (typeof QRCode === "undefined") return;
+
+        const elCardapio = document.getElementById('qr-cardapio-' + pedidoId);
+        if (elCardapio && elCardapio.innerHTML === "") {
+            new QRCode(elCardapio, {
+                text: URL_CARDAPIO,
+                width: 115,
+                height: 115,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+
+        const elFstech = document.getElementById('qr-fstech-' + pedidoId);
+        if (elFstech && elFstech.innerHTML === "") {
+            new QRCode(elFstech, {
+                text: URL_FSTECH,
+                width: 115,
+                height: 115,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+    }
+
     function imprimirComanda(pedidoId) {
         document.querySelectorAll('.pedido-card').forEach(card => {
             card.classList.remove('imprimindo-agora');
@@ -463,8 +635,11 @@
 
         const cardAlvo = document.getElementById('card-pedido-' + pedidoId);
         if (cardAlvo) {
+            gerarQRCodesPedido(pedidoId);
             cardAlvo.classList.add('imprimindo-agora');
-            window.print();
+            setTimeout(() => {
+                window.print();
+            }, 150);
         }
     }
 
