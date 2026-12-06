@@ -201,7 +201,7 @@
             cursor: pointer;
             font-size: 0.9rem;
         }
-        .cabecalho-cupom, .via-cliente-bloco {
+        .cabecalho-cupom, .rodape-cliente-bloco {
             display: none;
         }
 
@@ -229,9 +229,9 @@
             body {
                 width: 72mm;
                 margin: 0 auto;
-                padding: 2mm 2mm 8mm 2mm;
-                font-size: 12px;
-                line-height: 1.3;
+                padding: 2mm 2mm 4mm 2mm;
+                font-size: 11.5px;
+                line-height: 1.25;
             }
             header, .acoes-botoes, .status-badge, .btn-sair {
                 display: none !important;
@@ -257,124 +257,99 @@
                 display: block !important;
                 text-align: center;
                 border-bottom: 1px dashed #000;
-                padding-bottom: 6px;
-                margin-bottom: 6px;
+                padding-bottom: 5px;
+                margin-bottom: 5px;
             }
             .cabecalho-cupom strong {
-                font-size: 14px;
+                font-size: 13.5px;
                 display: block;
             }
             .pedido-topo {
                 border-bottom: 1px dashed #000;
                 padding-bottom: 4px;
-                margin-bottom: 6px;
+                margin-bottom: 5px;
             }
             .pedido-id {
-                font-size: 14px;
+                font-size: 13.5px;
             }
             .info-linha {
-                font-size: 12px;
-                margin: 2px 0;
+                font-size: 11.5px;
+                margin: 1.5px 0;
             }
             .itens-lista {
                 border: none;
                 border-top: 1px dashed #000;
                 border-bottom: 1px dashed #000;
                 border-radius: 0;
-                padding: 6px 0;
-                margin: 6px 0;
+                padding: 5px 0;
+                margin: 5px 0;
             }
             .item-bloco {
                 border-bottom: 1px dotted #000;
-                padding-bottom: 4px;
-                margin-bottom: 4px;
+                padding-bottom: 3px;
+                margin-bottom: 3px;
             }
             .item-titulo {
-                font-size: 12px;
+                font-size: 11.5px;
             }
             .item-comp {
-                font-size: 11px;
+                font-size: 10.5px;
                 padding-left: 4px;
             }
             .pedido-rodape {
                 border-top: none;
-                margin-top: 4px;
+                margin-top: 3px;
                 padding-top: 2px;
                 justify-content: flex-end;
             }
             .total-valor {
-                font-size: 15px;
+                font-size: 14px;
             }
 
-            /* --- 2ª VIA: CUPOM DO CLIENTE + DIVULGAÇÃO --- */
-            .via-cliente-bloco {
+            /* --- BLOCO DE QR CODES E DIVULGAÇÃO DO CLIENTE --- */
+            .rodape-cliente-bloco {
                 display: block !important;
-                margin-top: 10px;
-                padding-top: 8px;
-            }
-            .linha-corte {
-                text-align: center;
-                border-top: 1px dashed #000;
-                border-bottom: 1px dashed #000;
-                padding: 4px 0;
-                margin: 10px 0;
-                font-size: 11px;
-                font-weight: bold;
-            }
-            .cliente-titulo {
-                text-align: center;
-                border-bottom: 1px dashed #000;
-                padding-bottom: 5px;
-                margin-bottom: 6px;
-            }
-            .cliente-titulo strong {
-                font-size: 14px;
-                display: block;
-            }
-            .cliente-total {
-                text-align: right;
-                font-size: 14px;
-                font-weight: bold;
-                margin: 6px 0;
             }
             .qr-secao {
                 text-align: center;
                 border-top: 1px dashed #000;
-                padding-top: 8px;
-                margin-top: 8px;
+                padding-top: 6px;
+                margin-top: 6px;
+                page-break-inside: avoid;
+                break-inside: avoid;
             }
             .qr-secao-titulo {
-                font-size: 12px;
+                font-size: 11.5px;
                 font-weight: bold;
-                margin-bottom: 3px;
+                margin-bottom: 2px;
             }
             .qr-secao-desc {
-                font-size: 11px;
-                margin-bottom: 6px;
+                font-size: 10.5px;
+                margin-bottom: 4px;
             }
             .qr-box {
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                margin: 6px auto;
+                margin: 4px auto;
             }
             .qr-box img, .qr-box canvas {
-                width: 115px !important;
-                height: 115px !important;
+                width: 96px !important;
+                height: 96px !important;
                 margin: 0 auto;
             }
             .fstech-info {
-                font-size: 10.5px;
-                line-height: 1.35;
+                font-size: 10px;
+                line-height: 1.3;
                 text-align: center;
-                margin-top: 4px;
+                margin-top: 3px;
             }
             .rodape-agradecimento {
                 text-align: center;
-                font-size: 11px;
+                font-size: 10.5px;
                 border-top: 1px dashed #000;
-                margin-top: 8px;
-                padding-top: 6px;
+                margin-top: 6px;
+                padding-top: 5px;
             }
         }
     </style>
@@ -384,7 +359,7 @@
 <header>
     <a href="/logout" class="btn-sair">🚪 Sair</a>
     <h1>Painel de Pedidos - {{ nome_loja }}</h1>
-    <p>Atualização automática • Clique em "Imprimir Comanda" para 2 vias (Loja + Cliente)</p>
+    <p>Atualização automática • Clique em "Imprimir Comprovante" para o cupom do cliente</p>
     <div class="barra-campainha">
         <button type="button" id="btn-campainha" class="btn-campainha" onclick="alternarCampainha()">
             🔕 Campainha Desativada (Clique para ativar)
@@ -404,12 +379,9 @@
 
     {% for p in pedidos %}
     <div class="pedido-card {% if p.status == 'Concluído' %}concluido{% endif %}" id="card-pedido-{{ p.id }}">
-        <!-- =====================================================
-             1ª VIA: COMANDA DE PRODUÇÃO (LOJA)
-             ===================================================== -->
         <div class="cabecalho-cupom">
             <strong>{{ nome_loja }}</strong>
-            <span>1ª VIA - COMANDA DE PRODUÇÃO</span>
+            <span>COMPROVANTE DO CLIENTE</span>
         </div>
 
         <div class="pedido-topo">
@@ -449,7 +421,7 @@
             <div class="total-valor">TOTAL: R$ {{ "%.2f"|format(p.total)|replace('.', ',') }}</div>
             <div class="acoes-botoes">
                 <button type="button" class="btn-imprimir" data-pedido-id="{{ p.id }}" onclick="imprimirComanda(this.dataset.pedidoId)">
-                    🖨️ Imprimir Comanda
+                    🖨️ Imprimir Comprovante
                 </button>
                 {% if p.status != 'Concluído' %}
                 <form action="/pedidos/{{ p.id }}/concluir" method="POST" style="margin: 0;">
@@ -459,51 +431,14 @@
             </div>
         </div>
 
-        <!-- =====================================================
-             2ª VIA: CUPOM DO CLIENTE + QR CODES (APENAS NA IMPRESSÃO)
-             ===================================================== -->
-        <div class="via-cliente-bloco">
-            <div class="linha-corte">✂ - - - - - DESTAQUE AQUI - - - - - ✂</div>
-
-            <div class="cliente-titulo">
-                <strong>{{ nome_loja }}</strong>
-                <span>2ª VIA - COMPROVANTE DO CLIENTE</span>
-            </div>
-
-            <div class="info-linha"><strong>Pedido:</strong> #{{ "%03d"|format(p.id) }} ({{ p.data_hora }})</div>
-            <div class="info-linha"><strong>Cliente:</strong> {{ p.cliente }}</div>
-            <div class="info-linha"><strong>Entrega:</strong> {{ p.endereco }}</div>
-            <div class="info-linha"><strong>Pagamento:</strong> {{ p.pagamento }}</div>
-            {% if p.observacao %}
-            <div class="info-linha"><strong>Obs.:</strong> {{ p.observacao }}</div>
-            {% endif %}
-
-            <div class="itens-lista">
-                {% for item in p.itens %}
-                <div class="item-bloco">
-                    <div class="item-titulo">
-                        <span>{{ item.tamanho }}</span>
-                        <span>R$ {{ "%.2f"|format(item.subtotal)|replace('.', ',') }}</span>
-                    </div>
-                    {% if item.complementos %}
-                    <div class="item-comp">
-                        {% for comp in item.complementos %}
-                            • {{ comp }}<br>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                </div>
-                {% endfor %}
-            </div>
-
-            <div class="cliente-total">TOTAL PAGO: R$ {{ "%.2f"|format(p.total)|replace('.', ',') }}</div>
-
+        <!-- QR CODES E DIVULGAÇÃO (APENAS NA IMPRESSÃO DO CUPOM) -->
+        <div class="rodape-cliente-bloco">
             <!-- QR CODE 1: CARDÁPIO DIGITAL AÇAÍ & GELADINHO -->
             <div class="qr-secao">
                 <div class="qr-secao-titulo">PEÇA NOVAMENTE PELO APP!</div>
                 <div class="qr-secao-desc">Aponte a câmera para o Cardápio Digital de Açaí e Geladinhos:</div>
                 <div class="qr-box" id="qr-cardapio-{{ p.id }}"></div>
-                <div style="font-size: 10px;">blaster-acai.onrender.com</div>
+                <div style="font-size: 9.5px;">blaster-acai.onrender.com</div>
             </div>
 
             <!-- QR CODE 2: DIVULGAÇÃO F&S TECH -->
@@ -607,8 +542,8 @@
         if (elCardapio && elCardapio.innerHTML === "") {
             new QRCode(elCardapio, {
                 text: URL_CARDAPIO,
-                width: 115,
-                height: 115,
+                width: 96,
+                height: 96,
                 colorDark: "#000000",
                 colorLight: "#ffffff",
                 correctLevel: QRCode.CorrectLevel.M
@@ -619,8 +554,8 @@
         if (elFstech && elFstech.innerHTML === "") {
             new QRCode(elFstech, {
                 text: URL_FSTECH,
-                width: 115,
-                height: 115,
+                width: 96,
+                height: 96,
                 colorDark: "#000000",
                 colorLight: "#ffffff",
                 correctLevel: QRCode.CorrectLevel.M
